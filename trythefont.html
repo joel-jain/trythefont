@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Font Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik+Glitch&family=Fredericka+the+Great&family=Press+Start+2P&family=Monoton&family=Creepster&family=UnifrakturCook:wght@700&family=Luckiest+Guy&family=Righteous&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #ff9966;
+      overflow: hidden;
+      cursor: text;
+    }
+
+    /* Full-screen typing canvas */
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      font-size: clamp(48px, 8vw, 120px);
+      line-height: 1.3;
+      text-align: center;
+      word-wrap: break-word;
+      outline: none;
+    }
+
+    /* inner wrapper for proper centering and wrapping */
+    #stageContent {
+      max-width: 80vw;
+      word-break: break-word;
+    }
+
+    /* Floating controls */
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      background: rgba(255,255,255,0.9);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    button {
+      padding: 8px 14px;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #111;
+      color: #fff;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+  
+    /* Caps indicator */
+    #capsIndicator {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 6px 14px;
+      background: #111;
+      color: #fff;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      display: none;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="capsIndicator">Caps</div>
+
+  <div id="stage" tabindex="0"><div id="stageContent"></div></div>
+
+  <div class="controls">
+    <button onclick="copyText()">Copy</button>
+    <button onclick="clearText()">Clear</button>
+  </div>
+
+  <script>
+    const fonts = [
+      'Bungee',
+      'Rubik Glitch',
+      'Fredericka the Great',
+      'Press Start 2P',
+      'Monoton',
+      'Creepster',
+      'UnifrakturCook',
+      'Luckiest Guy',
+      'Righteous',
+      'Permanent Marker'
+    ];
+
+    const stage = document.getElementById('stage');
+    const stageContent = document.getElementById('stageContent');
+
+    // Focus automatically so user can start typing immediately
+    window.onload = () => stage.focus();
+    document.body.addEventListener('click', () => stage.focus());
+
+    document.addEventListener('keydown', function (e) {
+      // CapsLock detection
+      const capsOn = e.getModifierState && e.getModifierState('CapsLock');
+      document.getElementById('capsIndicator').style.display = capsOn ? 'block' : 'none';
+      if (e.key.length === 1) {
+        const span = document.createElement('span');
+        const randomFont = fonts[Math.floor(Math.random() * fonts.length)];
+
+        span.style.fontFamily = randomFont;
+        span.textContent = e.key;
+
+        stageContent.appendChild(span);
+      }
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (stageContent.lastChild) stageContent.removeChild(stageContent.lastChild);
+      }
+
+      if (e.key === 'Enter') {
+        const br = document.createElement('br');
+        stageContent.appendChild(br);
+      }
+    });
+
+    // Also update on keyup for accuracy
+    document.addEventListener('keyup', function (e) {
+      const capsOn = e.getModifierState && e.getModifierState('CapsLock');
+      document.getElementById('capsIndicator').style.display = capsOn ? 'block' : 'none';
+    });
+
+    function copyText() {
+      const range = document.createRange();
+      range.selectNode(stageContent);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+      alert('Copied!');
+    }
+
+    function clearText() {
+      stageContent.innerHTML = '';
+    }
+  </script>
+
+</body>
+</html>
